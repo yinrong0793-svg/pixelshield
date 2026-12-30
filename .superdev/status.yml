@@ -1,0 +1,5 @@
+project: pixelshield
+modules:
+- repo: .
+  last_green: unverified
+metrics: []

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelShield · 图盾 — 纯本地图片版权加盾</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.4 12 22.8C16.6 21.4 20 16.8 20 11.5V5.5L12 2Z" fill="#FFFFFF"/>
+            <path d="M9.2 12.2L11.2 14.2L15.2 9.8" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>PixelShield · 图盾</span>
+        <span class="brand-tag">纯本地 · 零 AI 成本</span>
+      </div>
+      <nav class="tabs" aria-label="功能切换">
+        <button id="tabShield" class="tab-btn active" type="button">🛡️ 加盾</button>
+        <button id="tabVerify" class="tab-btn" type="button">🔍 验权</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tab 1: Shield -->
+    <section id="panelShield" class="panel">
+      <div class="card">
+        <div id="shieldDropzone" class="dropzone" tabindex="0" role="button" aria-label="粘贴或上传图片">
+          <p class="drop-title">按 Ctrl+V 直接粘贴图片，或拖入 / 上传</p>
+          <p class="drop-sub">图片全程在浏览器本地运算，不上传服务器 · 粘贴即自动加盾并显示在下方</p>
+          <div class="drop-actions">
+            <button id="pasteBtn" class="btn btn-primary" type="button">📋 粘贴图片</button>
+            <button id="uploadBtn" class="btn" type="button">📁 选择图片</button>
+          </div>
+          <input id="shieldFileInput" type="file" accept="image/*" hidden />
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label for="watermarkInput">版权水印文字</label>
+            <input id="watermarkInput" class="input" type="text" maxlength="80" placeholder="© 版权所有 · 禁止AI解析与二改" />
+          </div>
+          <div class="field">
+            <label>防护强度</label>
+            <div class="preset-group" role="group" aria-label="防护强度">
+              <button class="preset-btn" data-preset="light" type="button">轻度保真</button>
+              <button class="preset-btn active" data-preset="balanced" type="button">平衡防护</button>
+              <button class="preset-btn" data-preset="strong" type="button">强防解析</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="calm-disclosure">
+          <summary><span id="advSummary">高级微调与技术边界</span><span>▾</span></summary>
+          <div class="adv-grid">
+            <div>
+              <div class="range-row"><span>水印不透明度</span><b id="opacityVal">24%</b></div>
+              <input id="opacityRange" type="range" min="0" max="60" value="24" />
+            </div>
+            <div>
+              <div class="range-row"><span>反解析像素干扰</span><b id="noiseVal">12</b></div>
+              <input id="noiseRange" type="range" min="0" max="30" value="12" />
+            </div>
+            <div>
+              <div class="range-row"><span>水印铺排密度</span><b id="densityVal">1.00x</b></div>
+              <input id="densityRange" type="range" min="50" max="180" value="100" />
+            </div>
+            <div class="field">
+              <label for="blindIdInput">盲水印版权 ID（选填，≤32字节）</label>
+              <input id="blindIdInput" class="input" type="text" maxlength="32" placeholder="默认复用上方版权文字" />
+            </div>
+            <div class="field">
+              <label for="formatSelect">输出格式</label>
+              <select id="formatSelect" class="input">
+                <option value="image/png">PNG（保留完整版权元数据）</option>
+                <option value="image/webp">WebP（体积更小，保留盲水印）</option>
+              </select>
+            </div>
+            <div>
+              <label class="checkbox-row"><input id="blindToggle" type="checkbox" checked /> 写入 8×8 DCT 频域盲水印</label>
+              <label class="checkbox-row"><input id="guillocheToggle" type="checkbox" checked /> 叠加防去水印安全网纹</label>
+            </div>
+          </div>
+          <div class="boundary-note">
+            <strong>技术边界说明：</strong>纯程序算法可显著破坏自动转 SVG/PPT、一键抠图与廉价 OCR 解析，并写入可提取的 DCT 盲水印与 W3C 版权声明；但无法在不明显损伤画质的前提下 100% 阻止前沿视觉大模型（GPT/Gemini）理解清晰图片。
+          </div>
+        </details>
+      </div>
+
+      <!-- Result directly below -->
+      <div id="resultCard" class="card result-card" style="margin-top: 16px;" hidden>
+        <div class="result-head">
+          <div class="result-meta">
+            <div class="result-title">✅ 已加盾完成</div>
+            <div id="resultMetaText" class="result-sub">-</div>
+          </div>
+          <div class="result-actions">
+            <button id="compareBtn" class="btn btn-sm" type="button">👁️ 按住看原图</button>
+            <button id="copyBtn" class="btn btn-primary" type="button" disabled>📋 复制图片</button>
+            <button id="downloadBtn" class="btn btn-dark" type="button" disabled>⬇️ 下载图片</button>
+          </div>
+        </div>
+        <div class="preview-stage">
+          <span id="comparePill" class="compare-pill">已加盾预览</span>
+          <img id="previewImg" alt="已加盾图片预览" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Verify -->
+    <section id="panelVerify" class="panel" hidden>
+      <div class="card">
+        <div id="verifyDropzone" class="dropzone" tabindex="0" role="button" aria-label="上传或粘贴图片验权">
+          <p class="drop-title">粘贴（Ctrl+V）或上传疑似盗图，提取盲水印与版权信息</p>
+          <p class="drop-sub">支持验证 PixelShield 写入的 8×8 DCT 频域盲水印及 PNG 版权元数据</p>
+          <div class="drop-actions">
+            <button id="verifyPasteBtn" class="btn btn-primary" type="button">📋 粘贴验权</button>
+            <button id="verifyUploadBtn" class="btn" type="button">📁 上传验权</button>
+          </div>
+          <input id="verifyFileInput" type="file" accept="image/*" hidden />
+        </div>
+        <div id="verifyResult" class="verify-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

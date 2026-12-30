@@ -1,0 +1,7 @@
+{
+  "name": "pixelshield",
+  "runtimeDependencies": [],
+  "devPrerequisites": [
+    { "name": "node", "minVersion": "20.0.0", "purpose": "Run pure-JS unit tests (node --test)" }
+  ]
+}
