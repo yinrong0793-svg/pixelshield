@@ -76,7 +76,7 @@ test('applyAntiParseShield produces deterministic bounded perturbations scaling 
 test('8x8 2D-DCT blind watermark round-trips UTF-8 Chinese + ASCII on photos and pure-white slides and survives noise', () => {
   const w = 320;
   const h = 240;
-  const payload = '© 尹茸·PixelShield';
+  const payload = '© DemoAuthor·PixelShield';
 
   // 1. Clean unwatermarked image must return found=false (no false positive)
   const cleanPhoto = makeGradientRgba(w, h);
@@ -124,7 +124,7 @@ test('injectPngCopyrightChunks embeds spec-compliant UTF-8 iTXt copyright & TDM-
   const tagged = injectPngCopyrightChunks(minimalPng, {
     copyright: '© 版权所有 · 禁止AI解析与二改',
     preset: 'balanced',
-    blindId: 'PS:yinrong',
+    blindId: 'PS:demo-author',
   });
   assert.equal(isPngBytes(tagged), true);
   assert.ok(tagged.length > minimalPng.length);
@@ -133,6 +133,6 @@ test('injectPngCopyrightChunks embeds spec-compliant UTF-8 iTXt copyright & TDM-
   assert.equal(parsed.Copyright, '© 版权所有 · 禁止AI解析与二改');
   assert.equal(parsed['TDM-Reservation'], '1');
   assert.equal(parsed['PixelShield-Preset'], 'balanced');
-  assert.equal(parsed['PixelShield-BlindID'], 'PS:yinrong');
+  assert.equal(parsed['PixelShield-BlindID'], 'PS:demo-author');
   assert.ok(parsed['AI-Usage'].includes('Prohibited'));
 });
